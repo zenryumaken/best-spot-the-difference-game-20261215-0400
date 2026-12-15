@@ -1,0 +1,8 @@
+/* style.css — the museum wall the canvas hangs on. */
+html, body { margin: 0; padding: 0; background: #061114; height: 100%; }
+body { display: flex; align-items: center; justify-content: center; min-height: 100vh;
+  background: radial-gradient(1200px 700px at 50% 38%, #12333a 0%, #081619 62%, #040c0e 100%); }
+#stage { position: relative; line-height: 0; }
+canvas#game { width: min(100vw, calc(100vh * 16 / 9)); height: auto; display: block;
+  box-shadow: 0 30px 90px rgba(0,0,0,.75), 0 0 0 1px rgba(201,162,75,.35); cursor: crosshair; }
+#fallback { display: none; color: #f3e7c8; font-family: Georgia, serif; }
