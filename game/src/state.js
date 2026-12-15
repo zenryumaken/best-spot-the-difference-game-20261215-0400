@@ -39,7 +39,7 @@ export class Archive {
   }
   loadProgress() {
     try {
-      const raw = localStorage.getItem('twin-archive-v1');
+      const raw = localStorage.getItem('twin-archive-v2');
       if (!raw) return;
       const p = JSON.parse(raw);
       if (Array.isArray(p.stars) && p.stars.length === CASES.length) {
@@ -50,7 +50,7 @@ export class Archive {
     } catch (e) { /* private mode: play without saving */ }
   }
   saveProgress() {
-    try { localStorage.setItem('twin-archive-v1', JSON.stringify(
+    try { localStorage.setItem('twin-archive-v2', JSON.stringify(
       { stars: this.stars, best: this.best, unlocked: this.unlocked, totalScore: this.totalScore })); }
     catch (e) { /* ignore */ }
   }

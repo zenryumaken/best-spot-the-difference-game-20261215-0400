@@ -111,7 +111,7 @@ function caseFile(game, g) {
   g.strokeStyle = '#a8894e'; g.lineWidth = 2;
   g.beginPath(); g.moveTo(b.x + 22, b.y + 72); g.lineTo(b.x + b.w - 22, b.y + 72); g.stroke();
   const n = run.diffs.length, rowH = Math.min(50, (b.h - 92) / n);
-  const fs = n <= 7 ? 19.5 : n <= 9 ? 18.5 : 17;
+  const fs = n <= 7 ? 19.5 : n <= 9 ? 18.5 : n <= 11 ? 17 : n <= 12 ? 16 : 15;
   run.diffs.forEach((d, i) => {
     const y = b.y + 84 + i * rowH;
     if (d.found) {
@@ -306,67 +306,65 @@ function caseThumb(caseId) {
 }
 function drawArchive(game, g) {
   hallBackground(g, game, false);
-  text(g, 'THE TWIN ARCHIVE', 640, 58, 58, P.brassBright, 'center');
+  text(g, 'THE TWIN ARCHIVE', 640, 46, 52, P.brassBright, 'center');
   text(g, 'Every painting in this museum has a lying twin. You are the night archivist.',
-    640, 102, 21, P.cream, 'center', 'normal');
+    640, 86, 21, P.cream, 'center', 'normal');
   text(g, 'Find every difference before the museum clock strikes dawn. Each lie has a name.',
-    640, 130, 18, P.muted, 'center', 'normal');
+    640, 112, 18, P.muted, 'center', 'normal');
   const totalStars = game.stars.reduce((a, b) => a + b, 0);
-  text(g, '6 CASES · 57 NAMED LIES · ★ ' + totalStars + ' / ' + CASES.length * 3 + '    SCORE ' + game.totalScore, 640, 162, 22, P.gold, 'center');
+  const totalLies = CASES.reduce((a, c) => a + c.diffs, 0);
+  text(g, CASES.length + ' CASES · ' + totalLies + ' NAMED LIES · ★ ' + totalStars + ' / ' + CASES.length * 3 +
+    '    SCORE ' + game.totalScore, 640, 144, 25, P.gold, 'center');
   CASES.forEach((c, i) => {
-    const col = i % 3, row = Math.floor(i / 3);
-    const x = 56 + col * 404, y = 190 + row * 224, w = 368, h = 196;
+    const col = i % 4, row = Math.floor(i / 4);
+    const x = 32 + col * 308, y = 168 + row * 160, w = 292, h = 146;
     const open = i < game.unlocked;
     rr(g, x, y, w, h, 10, open ? P.paper : '#24343a', open ? '#a8894e' : 'rgba(201,162,75,0.4)');
-    // framed thumbnail of the painting itself, so all six scenes show at a glance
+    // framed thumbnail of the painting itself, so all twelve scenes show at a glance
     g.save();
-    rr(g, x + w - 132, y + 40, 112, 112, 4, '#5a4318', P.brassBright);
-    g.beginPath(); g.roundRect(x + w - 128, y + 44, 104, 104, 3); g.clip();
-    g.drawImage(caseThumb(c.id), x + w - 128, y + 44, 104, 104);
-    if (!open) { g.fillStyle = 'rgba(10,20,24,0.55)'; g.fillRect(x + w - 128, y + 44, 104, 104); }
+    rr(g, x + w - 112, y + 14, 100, 100, 4, '#5a4318', P.brassBright);
+    g.beginPath(); g.roundRect(x + w - 108, y + 18, 92, 92, 3); g.clip();
+    g.drawImage(caseThumb(c.id), x + w - 108, y + 18, 92, 92);
+    if (!open) { g.fillStyle = 'rgba(10,20,24,0.55)'; g.fillRect(x + w - 108, y + 18, 92, 92); }
     g.restore();
+    text(g, 'CASE ' + c.no, x + 16, y + 24, 15, open ? '#8a6a24' : P.muted);
+    let ts = 21; g.font = 'bold ' + ts + 'px ' + SERIF;
+    while (g.measureText(c.title).width > w - 136 && ts > 13) { ts--; g.font = 'bold ' + ts + 'px ' + SERIF; }
+    text(g, c.title, x + 16, y + 48, ts, open ? P.ink : 'rgba(243,231,200,0.45)');
     if (open) {
-      text(g, 'CASE ' + c.no, x + 24, y + 32, 17, '#8a6a24');
-      let ts = 27; g.font = 'bold ' + ts + 'px ' + SERIF;
-      while (g.measureText(c.title).width > w - 172 && ts > 17) { ts--; g.font = 'bold ' + ts + 'px ' + SERIF; }
-      text(g, c.title, x + 24, y + 64, ts, P.ink);
-      wrap(g, c.tagline, w - 176, 16).slice(0, 3).forEach((ln, li) =>
-        text(g, ln, x + 24, y + 96 + li * 21, 16, '#5a4a30', 'left', 'normal'));
+      wrap(g, c.tagline, w - 138, 13.5).slice(0, 2).forEach((ln, li) =>
+        text(g, ln, x + 16, y + 72 + li * 17, 13.5, '#5a4a30', 'left', 'normal'));
       text(g, c.diffs + ' lies · ' + Math.floor(c.seconds / 60) + ':' + String(c.seconds % 60).padStart(2, '0') +
-        ' · ' + c.hints + ' lanterns', x + 24, y + 146, 17, P.ink);
-      for (let s = 0; s < 3; s++) star(g, x + 40 + s * 36, y + 174, 14, s < game.stars[i]);
-      if (game.best[i]) text(g, 'best ' + game.best[i], x + w - 24, y + 174, 16, '#6b5636', 'right', 'normal');
-      for (let p = 0; p < 6; p++) { g.fillStyle = p <= i ? P.wax : 'rgba(107,86,54,0.3)';
-        g.beginPath(); g.arc(x + w - 128 + p * 18, y + 32, 6, 0, 6.2832); g.fill(); }
+        ' · ' + c.hints + ' lanterns', x + 16, y + 110, 15, P.ink);
+      for (let s = 0; s < 3; s++) star(g, x + 28 + s * 30, y + 132, 11, s < game.stars[i]);
+      if (game.best[i]) text(g, 'best ' + game.best[i], x + 116, y + 132, 14, '#6b5636', 'left', 'normal');
+      text(g, c.diffs + ' LIES', x + w - 62, y + 130, 15, '#8a6a24', 'center');
       game.buttons.push({ x, y, w, h, action: 'case:' + i });
     } else {
-      text(g, 'CASE ' + c.no, x + 24, y + 32, 17, P.muted);
-      let ts2 = 27; g.font = 'bold ' + ts2 + 'px ' + SERIF;
-      while (g.measureText(c.title).width > w - 172 && ts2 > 17) { ts2--; g.font = 'bold ' + ts2 + 'px ' + SERIF; }
-      text(g, c.title, x + 24, y + 64, ts2, 'rgba(243,231,200,0.45)');
-      text(g, c.diffs + ' lies · sealed for now', x + 24, y + 104, 16, P.muted, 'left', 'normal');
-      waxSeal(g, x + w - 76, y + 96, 34, '✕');
-      text(g, 'SEALED', x + w - 76, y + 172, 15, P.muted, 'center');
+      text(g, c.diffs + ' lies · sealed for now', x + 16, y + 80, 14.5, P.muted, 'left', 'normal');
+      waxSeal(g, x + w - 62, y + 64, 27, '✕');
+      text(g, 'SEALED', x + w - 62, y + 130, 14, P.muted, 'center');
     }
   });
   text(g, 'Mouse or keyboard: click / arrows + Enter to mark · H lantern hint · M magnifier · Esc pause · R restart',
-    640, 690, 17, P.muted, 'center', 'normal');
+    640, 682, 17, P.muted, 'center', 'normal');
 }
 function drawCampaign(game, g) {
   hallBackground(g, game, false);
-  waxSeal(g, 640, 128, 62, '★');
-  text(g, 'THE ARCHIVE IS TRUE AGAIN', 640, 232, 50, P.brassBright, 'center');
-  text(g, 'Six twins unmasked. Every lie in the museum now has a name in the case files.',
-    640, 276, 20, P.cream, 'center', 'normal');
+  waxSeal(g, 640, 92, 50, '★');
+  text(g, 'THE ARCHIVE IS TRUE AGAIN', 640, 186, 46, P.brassBright, 'center');
+  text(g, 'Twelve twins unmasked. All 130 lies in the museum now have a name in the case files.',
+    640, 226, 20, P.cream, 'center', 'normal');
   CASES.forEach((c, i) => {
-    const y = 330 + i * 44;
-    text(g, 'Case ' + c.no + ' — ' + c.title, 380, y, 21, P.cream);
-    for (let s = 0; s < 3; s++) star(g, 760 + s * 36, y, 14, s < game.stars[i]);
-    text(g, String(game.best[i]), 900, y, 21, P.gold, 'right');
+    const col = i < 6 ? 0 : 1, row = i % 6;
+    const x = col === 0 ? 120 : 672, y = 282 + row * 46;
+    text(g, 'Case ' + c.no + ' — ' + c.title, x, y, 20, P.cream);
+    for (let s = 0; s < 3; s++) star(g, x + 352 + s * 32, y, 12, s < game.stars[i]);
+    text(g, String(game.best[i]), x + 470, y, 20, P.gold, 'right');
   });
   const totalStars = game.stars.reduce((a, b) => a + b, 0);
-  text(g, 'TOTAL  ★ ' + totalStars + ' / 18    SCORE ' + game.totalScore, 640, 614, 28, P.gold, 'center');
-  button(game, g, 540, 640, 200, 52, 'THE ARCHIVE', 'archive', true);
+  text(g, 'TOTAL  ★ ' + totalStars + ' / ' + CASES.length * 3 + '    SCORE ' + game.totalScore, 640, 586, 28, P.gold, 'center');
+  button(game, g, 540, 622, 200, 52, 'THE ARCHIVE', 'archive', true);
 }
 export function render(game, g) {
   game.buttons = [];

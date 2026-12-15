@@ -10,14 +10,15 @@ export function stageShot(game, name) {
   game.frozen = true;
   game.clock = 40; // settled animation state
   if (name === 'archive') {
-    game.unlocked = 6; game.stars = [3, 3, 2, 2, 0, 0];
-    game.best = [2140, 1985, 1760, 1590, 0, 0]; game.totalScore = 7475;
+    game.unlocked = 12; game.stars = [3, 3, 2, 2, 3, 2, 3, 0, 2, 0, 0, 0];
+    game.best = [2140, 1985, 1760, 1590, 2050, 1720, 2210, 0, 1680, 0, 0, 0];
+    game.totalScore = game.best.reduce((a, b) => a + b, 0);
     game.screen = 'archive';
     return;
   }
   if (name === 'portrait') {
-    // Case VI finale: six of twelve lies ringed, lantern hint glowing
-    game.unlocked = 6; game.stars = [3, 3, 3, 2, 2, 0];
+    // Case VI: six of twelve lies ringed, lantern hint glowing
+    game.unlocked = 12; game.stars = [3, 3, 3, 2, 2, 0, 0, 0, 0, 0, 0, 0];
     game.startCase(5);
     for (const id of ['hair-flower', 'brooch-shape', 'candle-flame', 'glove', 'vase-flower', 'mini-moon'])
       findById(game, id);
@@ -35,17 +36,19 @@ export function stageShot(game, name) {
     return;
   }
   if (name.startsWith('case')) { // inspect any single case mid-hunt
-    game.unlocked = 6;
+    game.unlocked = 12;
     game.startCase(Number(name.slice(4)) - 1);
     game.mark(1, game.run.diffs[0].x, game.run.diffs[0].y);
     game.mark(1, game.run.diffs[2].x, game.run.diffs[2].y);
     game.run.timeLeft = Math.floor(game.run.caseDef.seconds * 0.62);
     return;
   }
-  // cover: mid-hunt in Case I — four biggest lies ringed, three still hidden
-  game.startCase(0);
-  for (const id of ['lamp-green', 'sail-crimson', 'moon-crater', 'buoy-stripe'])
+  // cover: mid-hunt in Case VIII, the desert caravan — five biggest lies ringed
+  game.unlocked = 12;
+  game.stars = [3, 3, 2, 2, 3, 2, 3, 0, 0, 0, 0, 0];
+  game.startCase(7);
+  for (const id of ['sun-crimson', 'vulture', 'blanket-turquoise', 'camel-gone', 'pool-dry'])
     findById(game, id);
-  game.run.timeLeft = 107;
-  game.say('Four lies named. Three still hide in the twin.', 99);
+  game.run.timeLeft = 128;
+  game.say('Five lies named. Six still hide in the caravan.', 99);
 }

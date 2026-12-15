@@ -38,7 +38,7 @@ if (params.get('autotest')) {
   const results = [];
   const check = (name, cond) => results.push((cond ? 'PASS ' : 'FAIL ') + name);
   try {
-    localStorage.removeItem('twin-archive-v1');
+    localStorage.removeItem('twin-archive-v2');
     const t = new Archive(7);
     t.startCase(0);
     check('case1 has 7 diffs', t.run.diffs.length === 7);
@@ -69,16 +69,24 @@ if (params.get('autotest')) {
     markAtScreen(t, PANEL.leftX + 230, PANEL.y + 430);
     markAtScreen(t, PANEL.leftX + 230, PANEL.y + 430);
     check('three strikes escape', t.screen === 'escaped');
+    // unlock chain: closing case VII opens case VIII
+    t.unlocked = 7;
+    t.startCase(6);
+    for (const d of [...t.run.diffs]) markAtScreen(t, PANEL.rightX + d.x, PANEL.y + d.y);
+    check('case7 completes, case8 unlocked', t.screen === 'reveal' && t.unlocked >= 8);
     // final case to campaign end
     t.unlocked = CASES.length;
-    t.startCase(5);
-    check('case6 has 12 diffs', t.run.diffs.length === 12);
+    t.startCase(11);
+    check('case12 has 14 diffs', t.run.diffs.length === 14);
     for (const d of [...t.run.diffs]) markAtScreen(t, PANEL.leftX + d.x, PANEL.y + d.y);
-    check('case6 completes', t.screen === 'reveal');
+    check('case12 completes', t.screen === 'reveal');
     doAction(t, 'next');
     check('campaign end screen', t.screen === 'campaign');
     const counts = CASES.map((c, i) => { t.startCase(i); return t.run.diffs.length; });
-    check('diff counts 7..12', counts.join(',') === '7,8,9,10,11,12');
+    check('diff counts 7,8,9,10,11,12,11,11,12,12,13,14',
+      counts.join(',') === '7,8,9,10,11,12,11,11,12,12,13,14');
+    check('12 cases, 130 named lies', CASES.length === 12 &&
+      counts.reduce((a, b) => a + b, 0) === 130);
   } catch (err) {
     results.push('FAIL exception: ' + err.message);
   }
