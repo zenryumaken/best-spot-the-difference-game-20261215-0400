@@ -10,20 +10,20 @@ export function stageShot(game, name) {
   game.frozen = true;
   game.clock = 40; // settled animation state
   if (name === 'archive') {
-    game.unlocked = 4; game.stars = [3, 2, 0, 0, 0, 0];
-    game.best = [2140, 1985, 0, 0, 0, 0]; game.totalScore = 4125;
+    game.unlocked = 6; game.stars = [3, 3, 2, 2, 0, 0];
+    game.best = [2140, 1985, 1760, 1590, 0, 0]; game.totalScore = 7475;
     game.screen = 'archive';
     return;
   }
-  if (name === 'market') {
-    game.unlocked = 6; game.stars = [3, 3, 0, 0, 0, 0];
-    game.startCase(2);
-    for (const id of ['lantern-teal', 'sign-moon', 'awning-stripe', 'extra-orange', 'roof-cat'])
+  if (name === 'portrait') {
+    // Case VI finale: six of twelve lies ringed, lantern hint glowing
+    game.unlocked = 6; game.stars = [3, 3, 3, 2, 2, 0];
+    game.startCase(5);
+    for (const id of ['hair-flower', 'brooch-shape', 'candle-flame', 'glove', 'vase-flower', 'mini-moon'])
       findById(game, id);
-    game.run.timeLeft = 74;
+    game.run.timeLeft = 96;
     game.useHint(); // lantern glow over a quarter with a hidden lie
-    game.say('Combo ×3 — the lantern glows over one quarter. 4 REMAIN', 99);
-    game.mouse = { x: PANEL.rightX + 342, y: PANEL.y + 128, down: false };
+    game.say('Six lies named. Six still hide in her portrait.', 99);
     return;
   }
   if (name === 'reveal') {
@@ -42,13 +42,10 @@ export function stageShot(game, name) {
     game.run.timeLeft = Math.floor(game.run.caseDef.seconds * 0.62);
     return;
   }
-  // cover: mid-hunt in Case I — two lies named, five still hidden
+  // cover: mid-hunt in Case I — four biggest lies ringed, three still hidden
   game.startCase(0);
-  findById(game, 'lamp-green');
-  findById(game, 'sail-crimson');
-  game.mark(0, 230, 420); // one honest detail marked: red ink + a strike
+  for (const id of ['lamp-green', 'sail-crimson', 'moon-crater', 'buoy-stripe'])
+    findById(game, id);
   game.run.timeLeft = 107;
-  game.magnifier = true;
-  game.mouse = { x: PANEL.rightX + 352, y: PANEL.y + 108, down: false };
-  game.say('Two lies named. Five still hide in the twin.', 99);
+  game.say('Four lies named. Three still hide in the twin.', 99);
 }

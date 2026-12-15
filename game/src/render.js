@@ -2,6 +2,7 @@
 // Reads state only; registers clickable buttons for input.js each frame.
 import { VIEW, PANEL, FILE_BOX, CASES, RULES, PALETTE as P } from './config.js';
 import { comboMultiplier } from './state.js';
+import { renderPanel } from './scenes.js';
 
 const SERIF = 'Georgia, "Times New Roman", serif';
 function text(g, str, x, y, size, color, align = 'left', weight = 'bold') {
@@ -82,10 +83,10 @@ function framedPanel(game, g, x, art, label, sub) {
 function markerRing(g, x, y, num, pulse) {
   g.save();
   g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 6;
-  g.strokeStyle = P.gold; g.lineWidth = 5;
-  g.beginPath(); g.arc(x, y, 31 + pulse, 0, 6.2832); g.stroke();
+  g.strokeStyle = P.gold; g.lineWidth = 7.5;
+  g.beginPath(); g.arc(x, y, 33 + pulse, 0, 6.2832); g.stroke();
   g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 1.8;
-  g.beginPath(); g.arc(x, y, 35 + pulse, 0, 6.2832); g.stroke();
+  g.beginPath(); g.arc(x, y, 38 + pulse, 0, 6.2832); g.stroke();
   g.restore();
   g.fillStyle = P.wax; g.beginPath(); g.arc(x + 26, y - 26, 13, 0, 6.2832); g.fill();
   g.strokeStyle = P.gold; g.lineWidth = 2; g.stroke();
@@ -110,18 +111,19 @@ function caseFile(game, g) {
   g.strokeStyle = '#a8894e'; g.lineWidth = 2;
   g.beginPath(); g.moveTo(b.x + 22, b.y + 72); g.lineTo(b.x + b.w - 22, b.y + 72); g.stroke();
   const n = run.diffs.length, rowH = Math.min(50, (b.h - 92) / n);
+  const fs = n <= 7 ? 19.5 : n <= 9 ? 18.5 : 17;
   run.diffs.forEach((d, i) => {
     const y = b.y + 84 + i * rowH;
     if (d.found) {
       g.fillStyle = P.wax; g.beginPath(); g.arc(b.x + 30, y + rowH / 2 - 4, 12, 0, 6.2832); g.fill();
       text(g, String(i + 1), b.x + 30, y + rowH / 2 - 3, 14, '#fff3d0', 'center');
-      const lines = wrap(g, d.name, b.w - 74, 16.5).slice(0, 2);
-      lines.forEach((ln, li) => text(g, ln, b.x + 52, y + rowH / 2 - 4 + (li - (lines.length - 1) / 2) * 19, 16.5, P.ink));
+      const lines = wrap(g, d.name, b.w - 72, fs).slice(0, 2);
+      lines.forEach((ln, li) => text(g, ln, b.x + 52, y + rowH / 2 - 4 + (li - (lines.length - 1) / 2) * (fs + 2.5), fs, P.ink));
     } else {
       g.strokeStyle = 'rgba(107,86,54,0.55)'; g.lineWidth = 1.8;
       g.beginPath(); g.arc(b.x + 30, y + rowH / 2 - 4, 12, 0, 6.2832); g.stroke();
       text(g, '?', b.x + 30, y + rowH / 2 - 3, 15, '#8a744a', 'center');
-      text(g, '??? — still hidden', b.x + 52, y + rowH / 2 - 4, 16.5, '#8a744a', 'left', 'normal');
+      text(g, '??? — still hidden', b.x + 52, y + rowH / 2 - 4, fs, '#8a744a', 'left', 'normal');
     }
   });
 }
@@ -190,7 +192,7 @@ function magnifierLens(game, g) {
   const { x: mx, y: my } = game.mouse;
   for (const [px, art] of [[PANEL.leftX, game.run.originalArt], [PANEL.rightX, game.run.twinArt]]) {
     if (mx < px || mx > px + PANEL.size || my < PANEL.y || my > PANEL.y + PANEL.size) continue;
-    const lx = mx - px, ly = my - PANEL.y, R = 88, zoom = 2.1;
+    const lx = mx - px, ly = my - PANEL.y, R = 62, zoom = 2.1;
     g.save();
     g.beginPath(); g.arc(mx, my, R, 0, 6.2832); g.clip();
     const src = (R * 2 / zoom) * 2; // art is stored at 2x
@@ -297,6 +299,11 @@ function drawPaused(game, g) {
   button(game, g, 540, 406, 200, 50, 'RESTART CASE (R)', 'retry');
   button(game, g, 540, 468, 200, 50, 'ARCHIVE', 'archive');
 }
+const thumbCache = {};
+function caseThumb(caseId) {
+  if (!thumbCache[caseId]) thumbCache[caseId] = renderPanel(caseId, []);
+  return thumbCache[caseId];
+}
 function drawArchive(game, g) {
   hallBackground(g, game, false);
   text(g, 'THE TWIN ARCHIVE', 640, 58, 58, P.brassBright, 'center');
@@ -305,16 +312,25 @@ function drawArchive(game, g) {
   text(g, 'Find every difference before the museum clock strikes dawn. Each lie has a name.',
     640, 130, 18, P.muted, 'center', 'normal');
   const totalStars = game.stars.reduce((a, b) => a + b, 0);
-  text(g, '★ ' + totalStars + ' / ' + CASES.length * 3 + '    SCORE ' + game.totalScore, 640, 162, 22, P.gold, 'center');
+  text(g, '6 CASES · 57 NAMED LIES · ★ ' + totalStars + ' / ' + CASES.length * 3 + '    SCORE ' + game.totalScore, 640, 162, 22, P.gold, 'center');
   CASES.forEach((c, i) => {
     const col = i % 3, row = Math.floor(i / 3);
     const x = 56 + col * 404, y = 190 + row * 224, w = 368, h = 196;
     const open = i < game.unlocked;
     rr(g, x, y, w, h, 10, open ? P.paper : '#24343a', open ? '#a8894e' : 'rgba(201,162,75,0.4)');
+    // framed thumbnail of the painting itself, so all six scenes show at a glance
+    g.save();
+    rr(g, x + w - 132, y + 40, 112, 112, 4, '#5a4318', P.brassBright);
+    g.beginPath(); g.roundRect(x + w - 128, y + 44, 104, 104, 3); g.clip();
+    g.drawImage(caseThumb(c.id), x + w - 128, y + 44, 104, 104);
+    if (!open) { g.fillStyle = 'rgba(10,20,24,0.55)'; g.fillRect(x + w - 128, y + 44, 104, 104); }
+    g.restore();
     if (open) {
       text(g, 'CASE ' + c.no, x + 24, y + 32, 17, '#8a6a24');
-      text(g, c.title, x + 24, y + 64, 27, P.ink);
-      wrap(g, c.tagline, w - 48, 16).slice(0, 2).forEach((ln, li) =>
+      let ts = 27; g.font = 'bold ' + ts + 'px ' + SERIF;
+      while (g.measureText(c.title).width > w - 172 && ts > 17) { ts--; g.font = 'bold ' + ts + 'px ' + SERIF; }
+      text(g, c.title, x + 24, y + 64, ts, P.ink);
+      wrap(g, c.tagline, w - 176, 16).slice(0, 3).forEach((ln, li) =>
         text(g, ln, x + 24, y + 96 + li * 21, 16, '#5a4a30', 'left', 'normal'));
       text(g, c.diffs + ' lies · ' + Math.floor(c.seconds / 60) + ':' + String(c.seconds % 60).padStart(2, '0') +
         ' · ' + c.hints + ' lanterns', x + 24, y + 146, 17, P.ink);
@@ -325,10 +341,12 @@ function drawArchive(game, g) {
       game.buttons.push({ x, y, w, h, action: 'case:' + i });
     } else {
       text(g, 'CASE ' + c.no, x + 24, y + 32, 17, P.muted);
-      text(g, c.title, x + 24, y + 64, 27, 'rgba(243,231,200,0.45)');
+      let ts2 = 27; g.font = 'bold ' + ts2 + 'px ' + SERIF;
+      while (g.measureText(c.title).width > w - 172 && ts2 > 17) { ts2--; g.font = 'bold ' + ts2 + 'px ' + SERIF; }
+      text(g, c.title, x + 24, y + 64, ts2, 'rgba(243,231,200,0.45)');
       text(g, c.diffs + ' lies · sealed for now', x + 24, y + 104, 16, P.muted, 'left', 'normal');
-      waxSeal(g, x + w - 64, y + 128, 40, '✕');
-      text(g, 'SEALED', x + w - 64, y + 182, 15, P.muted, 'center');
+      waxSeal(g, x + w - 76, y + 96, 34, '✕');
+      text(g, 'SEALED', x + w - 76, y + 172, 15, P.muted, 'center');
     }
   });
   text(g, 'Mouse or keyboard: click / arrows + Enter to mark · H lantern hint · M magnifier · Esc pause · R restart',
