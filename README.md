@@ -6,14 +6,14 @@
 
 *Every painting in this museum has a lying twin. You are the night archivist.*
 
-A spot-the-difference mystery in six cases. Each case hangs two framed
-paintings side by side — **THE ORIGINAL** and **THE TWIN** — and the twin is a
-forgery hiding 7 to 12 differences. Find every lie before the museum clock
+A spot-the-difference mystery in twelve cases — 130 named lies in all. Each
+case hangs two framed paintings side by side — **THE ORIGINAL** and **THE
+TWIN** — and the twin is a forgery hiding 7 to 14 differences. Find every lie before the museum clock
 strikes dawn, and the case file names each one as you catch it: *the moon lost
 its crater*, *a third gull appeared*, *the lighthouse lamp turned green*.
 Name the last lie and a red wax seal slams across the twin: **CASE CLOSED**.
 
-## The six cases
+## The twelve cases
 
 1. **Harbor at Dusk** — 7 lies, a gentle first night shift.
 2. **The Clockmaker's Shop** — 8 lies among the gears and the shop cat.
@@ -21,6 +21,12 @@ Name the last lie and a red wax seal slams across the twin: **CASE CLOSED**.
 4. **The Observatory** — 10 lies written in the stars.
 5. **Botanical Glasshouse** — 11 lies, growing quietly.
 6. **The Twin Portrait** — 12 lies. She sat for one portrait; two came back.
+7. **Snowy Alpine Chapel** — 11 lies under fresh snow at dawn.
+8. **Desert Caravan at Noon** — 11 lies. Three camels crossed; count again.
+9. **The Sunken Bell Reef** — 12 lies around a bell that rings under the sea.
+10. **The Autumn Library** — 12 lies among the shelves and the library cat.
+11. **Rainy Bakery Street** — 13 lies in warm bread and cold rain.
+12. **The Mirror Gallery** — 14 lies. Her reflection does not obey her anymore.
 
 Cases unlock in order. Difficulty rises with more lies, subtler forgeries
 (recolors, vanishings, count changes, flips), and less museum-clock time
@@ -40,9 +46,9 @@ per lie.
   (Shift for fine steps). Fully playable without a mouse.
 - **Esc** pause · **R** restart case · **A** back to the archive.
 - Close a case for 1–3 stars (time, strikes, lanterns) plus a time bonus.
-  Close all six and the archive is true again.
+  Close all twelve and the archive is true again.
 
-All six paintings are procedural canvas art — the same painter draws both
+All twelve paintings are procedural canvas art — the same painter draws both
 panels, and the twin applies its named forgeries. No external assets, no
 network, deterministic seeded randomness, synthesized Web Audio cues.
 
@@ -58,9 +64,9 @@ real rules to set each scene; `?autotest=1` runs the end-to-end rule checks.
 
 ## Source layout
 
-- `game/src/config.js` — the six cases, layout, tuning
+- `game/src/config.js` — the twelve cases, layout, tuning
 - `game/src/differences.js` — every forgery, named, with its position
-- `game/src/scenes.js` — the six procedural paintings (original + twin)
+- `game/src/scenes.js` — the twelve procedural paintings (original + twin)
 - `game/src/state.js` — campaign progress and case rules
 - `game/src/render.js` — museum hall, frames, case file, archive, reveal
 - `game/src/input.js` — mouse, magnifier, keyboard crosshair, buttons
